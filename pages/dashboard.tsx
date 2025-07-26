@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useAuth } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -11,34 +12,51 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
-import { supabase, type Job } from "@/lib/supabase";
+
+type JobStatus = "pending" | "training" | "completed" | "failed";
+
+interface Job {
+  id: string;
+  name: string;
+  status: JobStatus;
+  created_at: string;
+  modal_call_id?: string;
+  user_id: string;
+}
 
 export default function Dashboard() {
   const [jobs, setJobs] = useState<Job[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isPolling, setIsPolling] = useState(true); // New state to control polling
+  const [isPolling, setIsPolling] = useState(true);
+  const { getToken, userId } = useAuth();
 
-  // Fetch jobs from Supabase
+  // Fetch jobs from FastAPI backend
   const fetchJobs = async () => {
     try {
       setLoading(true);
-      const { data, error } = await supabase
-        .from("jobs")
-        .select("*")
-        .order("created_at", { ascending: false });
 
-      if (error) {
-        console.error("Error fetching jobs:", error);
-        setError("Failed to load jobs");
-        return;
+      const token = await getToken();
+      if (!token) {
+        throw new Error("Failed to get authentication token");
       }
 
+      const response = await fetch("http://localhost:8000/api/jobs/", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch jobs");
+      }
+
+      const data = await response.json();
       setJobs(data || []);
       setError(null);
-    } catch (err) {
-      console.error("Unexpected error:", err);
-      setError("An unexpected error occurred");
+    } catch (err: any) {
+      console.error("Error fetching jobs:", err);
+      setError("Failed to load jobs");
     } finally {
       setLoading(false);
     }
@@ -47,44 +65,48 @@ export default function Dashboard() {
   // Fetch jobs without loading state (for polling)
   const fetchJobsQuietly = async () => {
     try {
-      const { data, error } = await supabase
-        .from("jobs")
-        .select("*")
-        .order("created_at", { ascending: false });
+      const token = await getToken();
+      if (!token) return;
 
-      if (error) {
-        console.error("Error fetching jobs:", error);
-        return;
-      }
+      const response = await fetch("http://localhost:8000/api/jobs/", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
+      if (!response.ok) return;
+
+      const data = await response.json();
       setJobs(data || []);
       setError(null);
     } catch (err) {
-      console.error("Unexpected error:", err);
+      console.error("Error fetching jobs:", err);
     }
   };
 
   // Set up polling and initial fetch
   useEffect(() => {
-    // Initial fetch
-    fetchJobs();
+    if (userId) {
+      // Initial fetch
+      fetchJobs();
 
-    // Set up polling interval
-    let pollInterval: NodeJS.Timeout;
-    
-    if (isPolling) {
-      pollInterval = setInterval(() => {
-        fetchJobsQuietly();
-      }, 7000); // Poll every 7 seconds
-    }
+      // Set up polling interval
+      let pollInterval: NodeJS.Timeout;
 
-    // Cleanup function
-    return () => {
-      if (pollInterval) {
-        clearInterval(pollInterval);
+      if (isPolling) {
+        pollInterval = setInterval(() => {
+          fetchJobsQuietly();
+        }, 7000); // Poll every 7 seconds
       }
-    };
-  }, [isPolling]);
+
+      // Cleanup function
+      return () => {
+        if (pollInterval) {
+          clearInterval(pollInterval);
+        }
+      };
+    }
+  }, [isPolling, userId]);
 
   // Toggle polling on/off
   const togglePolling = () => {
@@ -92,7 +114,7 @@ export default function Dashboard() {
   };
 
   // Get badge variant based on status
-  const getStatusBadge = (status: Job["status"]) => {
+  const getStatusBadge = (status: JobStatus) => {
     switch (status) {
       case "pending":
         return (
@@ -164,15 +186,19 @@ export default function Dashboard() {
           </p>
           {/* Polling status indicator */}
           <div className="flex items-center gap-2 mt-2">
-            <div className={`w-2 h-2 rounded-full ${isPolling ? 'bg-green-500 animate-pulse' : 'bg-gray-400'}`}></div>
+            <div
+              className={`w-2 h-2 rounded-full ${
+                isPolling ? "bg-green-500 animate-pulse" : "bg-gray-400"
+              }`}
+            ></div>
             <span className="text-sm text-gray-500">
-              {isPolling ? 'Auto-refreshing every 7s' : 'Auto-refresh paused'}
+              {isPolling ? "Auto-refreshing every 7s" : "Auto-refresh paused"}
             </span>
           </div>
         </div>
         <div className="flex gap-2">
           <Button onClick={togglePolling} variant="outline">
-            {isPolling ? 'Pause Updates' : 'Resume Updates'}
+            {isPolling ? "Pause Updates" : "Resume Updates"}
           </Button>
           <Link href="/submit">
             <Button>Create New Job</Button>
@@ -258,7 +284,7 @@ export default function Dashboard() {
       <Card>
         <CardHeader>
           <div className="flex justify-between items-center">
-            <CardTitle>Recent Jobs</CardTitle>
+            <CardTitle>Your Jobs</CardTitle>
             <Button onClick={fetchJobs} disabled={loading}>
               Refresh
             </Button>

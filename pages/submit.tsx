@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useRouter } from "next/router";
+import { useAuth } from "@clerk/nextjs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -16,6 +17,7 @@ export default function SubmitJob() {
   const [jobName, setJobName] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
+  const { getToken, userId } = useAuth();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -25,22 +27,35 @@ export default function SubmitJob() {
       return;
     }
 
+    if (!userId) {
+      toast.error("User not authenticated");
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      // ✅ Call your FastAPI backend instead of Supabase directly
+      // Get the Clerk JWT token
+      const token = await getToken();
+
+      if (!token) {
+        throw new Error("Failed to get authentication token");
+      }
+
+      // Call FastAPI backend with the token
       const response = await fetch(
         "http://localhost:8000/api/jobs/submit-job",
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
           },
           body: JSON.stringify({
             name: jobName.trim(),
-            model_type: "default", // You can make this configurable later
-            dataset_path: null, // Optional for now
-            hyperparameters: {}, // Optional for now
+            model_type: "default",
+            dataset_path: null,
+            hyperparameters: {},
           }),
         }
       );
