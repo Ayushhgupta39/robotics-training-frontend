@@ -1,40 +1,93 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/pages/api-reference/create-next-app).
+# Robotics Training Frontend
 
-## Getting Started
+Next.js-based frontend application for the robotics training job management system. Provides an intuitive interface for submitting training jobs and monitoring their progress.
 
-First, run the development server:
+## Tech Stack
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- **Next.js**: React framework with Page Router
+- **TypeScript**: Type-safe development
+- **Tailwind CSS**: Utility-first styling
+- **shadcn/ui**: Component library
+- **Clerk**: Authentication
+- **Supabase**: Database integration
+
+## Project Structure
+```
+pages/
+├── _app.tsx              # Next.js app wrapper
+├── _document.tsx         # HTML document structure
+├── index.tsx             # Landing page
+├── dashboard.tsx         # Job monitoring dashboard
+├── submit.tsx            # Job submission form
+├── sign-in/              # Authentication pages
+└── sign-up/
+
+components/
+└── ui/                   # shadcn/ui components
+    ├── button.tsx
+    ├── card.tsx
+    ├── form.tsx
+    ├── input.tsx
+    ├── table.tsx
+    └── ...
+
+lib/
+├── supabase.ts          # Supabase client configuration
+└── utils.ts             # Utility functions
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Setup
 
-You can start editing the page by modifying `pages/index.tsx`. The page auto-updates as you edit the file.
+1. **Install dependencies**:
+```bash
+npm install
+```
 
-[API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) can be accessed on [http://localhost:3000/api/hello](http://localhost:3000/api/hello). This endpoint can be edited in `pages/api/hello.ts`.
+2. **Environment variables** (.env.local):
+```bash
+NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY=your_clerk_key
+CLERK_SECRET_KEY=your_clerk_secret
+NEXT_PUBLIC_SUPABASE_URL=your_supabase_url
+NEXT_PUBLIC_SUPABASE_ANON_KEY=your_supabase_key
+NEXT_PUBLIC_API_BASE_URL=http://localhost:8000 (For development)
+```
 
-The `pages/api` directory is mapped to `/api/*`. Files in this directory are treated as [API routes](https://nextjs.org/docs/pages/building-your-application/routing/api-routes) instead of React pages.
+3. **Run development server**:
+```bash
+npm run dev
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/pages/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Features
 
-## Learn More
+### Job Submission
+- Form-based job creation with validation
+- Support for multiple training configurations
+- Real-time form validation
+- Success/error notifications
 
-To learn more about Next.js, take a look at the following resources:
+### Dashboard
+- Job Monitoring: Real-time status tracking (Pending → Training → Completed/Failed)
+- Job History: View all submitted jobs (filtered for each user) with timestamps
+- Status Indicators: Visual status badges and progress tracking
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn-pages-router) - an interactive Next.js tutorial.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+### Authentication
+- Clerk Integration: Secure user authentication
+- Protected Routes: Authenticated access to dashboard and submission
+- User Management: Sign-up, sign-in, and profile management
+- Supports both Email/Password and Sign-in with Google
 
-## Deploy on Vercel
+## Pages
+- `/` - Landing page with project overview
+- `/submit` - Job submission form
+- `/dashboard` - Job monitoring dashboard
+- `/sign-in` - User authentication
+- `/sign-up` - User registration
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Deployment
+The backend is deployed on AWS ECS and is accessible at http://54.242.177.175:8000/.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/pages/building-your-application/deploying) for more details.
+- Visit the `/health` endpoint to verify.
+
+## Development
+The application uses Next.js Page Router with TypeScript for type safety. Components are built using shadcn/ui for consistent styling and Tailwind CSS for custom designs.

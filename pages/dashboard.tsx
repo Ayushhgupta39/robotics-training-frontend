@@ -12,6 +12,7 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table";
+import { BASE_URL } from "@/lib/utils";
 
 type JobStatus = "pending" | "training" | "completed" | "failed";
 
@@ -41,7 +42,7 @@ export default function Dashboard() {
         throw new Error("Failed to get authentication token");
       }
 
-      const response = await fetch("http://localhost:8000/api/jobs/", {
+      const response = await fetch(`${BASE_URL}/api/jobs/`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -68,7 +69,7 @@ export default function Dashboard() {
       const token = await getToken();
       if (!token) return;
 
-      const response = await fetch("http://localhost:8000/api/jobs/", {
+      const response = await fetch(`${BASE_URL}/api/jobs/`, {
         headers: {
           Authorization: `Bearer ${token}`,
         },
@@ -301,12 +302,19 @@ export default function Dashboard() {
           ) : (
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Job Name</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Created</TableHead>
-                  <TableHead>Modal ID</TableHead>
-                  <TableHead>Actions</TableHead>
+                <TableRow className="border-b">
+                  <TableHead className="font-semibold text-gray-900 bg-gray-50">
+                    Job Name
+                  </TableHead>
+                  <TableHead className="font-semibold text-gray-900 bg-gray-50">
+                    Status
+                  </TableHead>
+                  <TableHead className="font-semibold text-gray-900 bg-gray-50">
+                    Created
+                  </TableHead>
+                  <TableHead className="font-semibold text-gray-900 bg-gray-50">
+                    Modal ID
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -319,9 +327,6 @@ export default function Dashboard() {
                     </TableCell>
                     <TableCell className="text-gray-500">
                       {job.modal_call_id || "-"}
-                    </TableCell>
-                    <TableCell>
-                      <Button size="sm">View Details</Button>
                     </TableCell>
                   </TableRow>
                 ))}

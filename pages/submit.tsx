@@ -12,6 +12,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { toast } from "sonner";
+import { BASE_URL } from "@/lib/utils";
 
 export default function SubmitJob() {
   const [jobName, setJobName] = useState("");
@@ -44,7 +45,7 @@ export default function SubmitJob() {
 
       // Call FastAPI backend with the token
       const response = await fetch(
-        "http://localhost:8000/api/jobs/submit-job",
+        `${BASE_URL}/api/jobs/submit-job`,
         {
           method: "POST",
           headers: {
@@ -130,24 +131,6 @@ export default function SubmitJob() {
               </Button>
             </div>
           </form>
-        </CardContent>
-      </Card>
-
-      {/* Preview of what will be added later */}
-      <Card className="mt-8 bg-gray-50 border-dashed">
-        <CardHeader>
-          <CardTitle className="text-gray-500">Coming Soon</CardTitle>
-          <CardDescription>
-            Additional configuration options will be added:
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <ul className="text-sm text-gray-500 space-y-1">
-            <li>• Model type selection</li>
-            <li>• Dataset configuration</li>
-            <li>• Hyperparameter settings</li>
-            <li>• Training duration options</li>
-          </ul>
         </CardContent>
       </Card>
     </div>
