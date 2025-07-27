@@ -85,7 +85,7 @@ npm run dev
 - `/sign-up` - User registration
 
 ## Deployment
-The backend is deployed on AWS ECS and is accessible at http://54.242.177.175:8000/.
+The backend is deployed on AWS ECS and is accessible at http://3.83.245.157:8000/health.
 
 - Visit the `/health` endpoint to verify.
 
